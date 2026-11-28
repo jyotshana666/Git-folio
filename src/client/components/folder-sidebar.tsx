@@ -1,10 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { Folder, Plus, Trash2, Pencil, Check, X } from 'lucide-react';
+import { Folder, Plus, Trash2, Pencil, Check, X, Globe } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { useGitHubStore, type Folder as FolderType } from '@/store/use-github-store';
+
+// Special virtual folder IDs (not persisted)
+export const VIRTUAL_OSS_ID = '__oss__';
 
 interface FolderSidebarProps {
   selectedFolderId: string | null;
@@ -17,7 +20,7 @@ export function FolderSidebar({
   onSelectFolder,
   onCreateFolder,
 }: FolderSidebarProps) {
-  const { folders, deleteFolder, renameFolder } = useGitHubStore();
+  const { folders, repos, ossRepoIds, deleteFolder, renameFolder } = useGitHubStore();
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
@@ -38,6 +41,31 @@ export function FolderSidebar({
     setDeleteConfirmId(null);
   }
 
+  const sidebarItem = (
+    id: string | null,
+    label: string,
+    icon: React.ReactNode,
+    count?: number
+  ) => (
+    <button
+      onClick={() => onSelectFolder(id)}
+      className={cn(
+        'flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-sm transition-colors',
+        selectedFolderId === id
+          ? 'bg-[hsl(var(--primary)/0.15)] text-[hsl(var(--primary))] font-medium'
+          : 'text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))]'
+      )}
+    >
+      {icon}
+      <span className="flex-1 truncate">{label}</span>
+      {count !== undefined && (
+        <Badge variant="outline" className="ml-auto text-[10px] px-1.5 py-0 shrink-0">
+          {count}
+        </Badge>
+      )}
+    </button>
+  );
+
   return (
     <aside className="w-60 shrink-0 flex flex-col gap-1 pr-4 border-r border-[hsl(var(--border))]">
       {/* Header */}
@@ -55,31 +83,26 @@ export function FolderSidebar({
         </button>
       </div>
 
-      {/* All repos entry */}
-      <button
-        onClick={() => onSelectFolder(null)}
-        className={cn(
-          'flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-sm transition-colors',
-          selectedFolderId === null
-            ? 'bg-[hsl(var(--primary)/0.15)] text-[hsl(var(--primary))] font-medium'
-            : 'text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))]'
-        )}
-      >
-        <Folder size={14} />
-        All Repos
-      </button>
+      {/* ── Static entries ── */}
+      {sidebarItem(null, 'All Repos', <Folder size={14} />, repos.length)}
 
-      {/* Folder list */}
-      {folders.length === 0 && (
-        <p className="text-xs text-[hsl(var(--muted-foreground))] px-3 mt-2 leading-relaxed">
-          No folders yet. Hit <strong>New</strong> to create one.
-        </p>
+      {/* Open Source virtual folder */}
+      {sidebarItem(
+        VIRTUAL_OSS_ID,
+        'Open Source',
+        <Globe size={14} />,
+        ossRepoIds.length
       )}
 
+      {/* Divider */}
+      {folders.length > 0 && (
+        <div className="my-1 border-t border-[hsl(var(--border))]" />
+      )}
+
+      {/* ── User folders ── */}
       {folders.map((folder) => (
         <div key={folder.id} className="group relative">
           {deleteConfirmId === folder.id ? (
-            /* ── Delete confirmation ── */
             <div className="flex flex-col gap-2 px-3 py-2 rounded-lg bg-[hsl(var(--destructive)/0.1)] border border-[hsl(var(--destructive)/0.3)]">
               <p className="text-xs text-[hsl(var(--destructive))] leading-snug">
                 Delete &ldquo;{folder.name}&rdquo;?
@@ -100,7 +123,6 @@ export function FolderSidebar({
               </div>
             </div>
           ) : renamingId === folder.id ? (
-            /* ── Rename input ── */
             <div className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[hsl(var(--secondary))]">
               <input
                 autoFocus
@@ -127,7 +149,6 @@ export function FolderSidebar({
               </button>
             </div>
           ) : (
-            /* ── Normal row ── */
             <button
               onClick={() => onSelectFolder(folder.id)}
               className={cn(
@@ -145,7 +166,6 @@ export function FolderSidebar({
             </button>
           )}
 
-          {/* Action icons — only show when not in rename/delete mode */}
           {renamingId !== folder.id && deleteConfirmId !== folder.id && (
             <div className="absolute right-1 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center gap-0.5 bg-[hsl(var(--card))] pl-1 rounded">
               <button
@@ -166,6 +186,12 @@ export function FolderSidebar({
           )}
         </div>
       ))}
+
+      {folders.length === 0 && (
+        <p className="text-xs text-[hsl(var(--muted-foreground))] px-3 mt-1 leading-relaxed">
+          No folders yet. Hit <strong>New</strong> to create one.
+        </p>
+      )}
     </aside>
   );
 }

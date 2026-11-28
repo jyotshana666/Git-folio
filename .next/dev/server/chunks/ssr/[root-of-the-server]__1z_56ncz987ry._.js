@@ -319,12 +319,18 @@ function TokenPage() {
 "use strict";
 
 __turbopack_context__.s([
+    "checkRepoEditable",
+    ()=>checkRepoEditable,
     "createOctokit",
     ()=>createOctokit,
     "fetchAllRepos",
     ()=>fetchAllRepos,
     "fetchAuthUser",
-    ()=>fetchAuthUser
+    ()=>fetchAuthUser,
+    "sleep",
+    ()=>sleep,
+    "updateRepoVisibility",
+    ()=>updateRepoVisibility
 ]);
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$octokit$2f$rest$2f$dist$2d$src$2f$index$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/@octokit/rest/dist-src/index.js [app-ssr] (ecmascript)");
 ;
@@ -368,12 +374,44 @@ async function fetchAllRepos(token) {
                 stargazers_count: r.stargazers_count ?? 0,
                 html_url: r.html_url,
                 updated_at: r.updated_at ?? '',
-                fork: r.fork
+                fork: r.fork,
+                archived: r.archived ?? false,
+                owner_login: r.owner?.login ?? ''
             })));
         if (data.length < 100) break;
         page++;
     }
     return repos;
+}
+async function updateRepoVisibility(token, fullName, makePrivate) {
+    const [owner, repo] = fullName.split('/');
+    const octokit = createOctokit(token);
+    const { data } = await octokit.rest.repos.update({
+        owner,
+        repo,
+        private: makePrivate
+    });
+    return data.visibility ?? (makePrivate ? 'private' : 'public');
+}
+function sleep(ms) {
+    return new Promise((resolve)=>setTimeout(resolve, ms));
+}
+function checkRepoEditable(repo, userLogin) {
+    if (repo.fork) return {
+        editable: false,
+        reason: 'fork'
+    };
+    if (repo.archived) return {
+        editable: false,
+        reason: 'archived'
+    };
+    if (repo.owner_login !== userLogin) return {
+        editable: false,
+        reason: 'org-repo'
+    };
+    return {
+        editable: true
+    };
 }
 }),
 "[project]/src/client/store/use-github-store.ts [app-ssr] (ecmascript)", ((__turbopack_context__) => {
@@ -390,8 +428,8 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$nanoid$2f$in
 ;
 ;
 ;
-const useGitHubStore = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$zustand$2f$esm$2f$react$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["create"])()((0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$zustand$2f$esm$2f$middleware$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["persist"])((set, get)=>({
-        // ── Auth ──────────────────────────────────────────────
+const useGitHubStore = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$zustand$2f$esm$2f$react$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["create"])()((0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$zustand$2f$esm$2f$middleware$2e$mjs__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["persist"])((set)=>({
+        // ── Auth ────────────────────────────────────────────
         token: null,
         user: null,
         repos: [],
@@ -404,13 +442,20 @@ const useGitHubStore = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_
         setRepos: (repos)=>set({
                 repos
             }),
+        updateRepo: (repoId, patch)=>set((s)=>({
+                    repos: s.repos.map((r)=>r.id === repoId ? {
+                            ...r,
+                            ...patch
+                        } : r)
+                })),
         logout: ()=>set({
                 token: null,
                 user: null,
                 repos: [],
-                folders: []
+                folders: [],
+                ossRepoIds: []
             }),
-        // ── Folders ───────────────────────────────────────────
+        // ── Folders ─────────────────────────────────────────
         folders: [],
         createFolder: (name)=>{
             const id = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$nanoid$2f$index$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__$3c$locals$3e$__["nanoid"])();
@@ -438,13 +483,12 @@ const useGitHubStore = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_
         addReposToFolder: (folderId, repoIds)=>set((s)=>({
                     folders: s.folders.map((f)=>{
                         if (f.id !== folderId) return f;
-                        const merged = Array.from(new Set([
-                            ...f.repoIds,
-                            ...repoIds
-                        ]));
                         return {
                             ...f,
-                            repoIds: merged
+                            repoIds: Array.from(new Set([
+                                ...f.repoIds,
+                                ...repoIds
+                            ]))
                         };
                     })
                 })),
@@ -453,13 +497,21 @@ const useGitHubStore = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_
                             ...f,
                             repoIds: f.repoIds.filter((rid)=>rid !== repoId)
                         } : f)
+                })),
+        // ── OSS ─────────────────────────────────────────────
+        ossRepoIds: [],
+        toggleOSS: (repoId)=>set((s)=>({
+                    ossRepoIds: s.ossRepoIds.includes(repoId) ? s.ossRepoIds.filter((id)=>id !== repoId) : [
+                        ...s.ossRepoIds,
+                        repoId
+                    ]
                 }))
     }), {
     name: 'git-folio-storage',
-    // persist token + folders only (repos are re-fetched)
     partialize: (state)=>({
             token: state.token,
-            folders: state.folders
+            folders: state.folders,
+            ossRepoIds: state.ossRepoIds
         })
 }));
 }),

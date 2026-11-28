@@ -48,6 +48,8 @@ export async function fetchAllRepos(token: string): Promise<GitHubRepo[]> {
         html_url: r.html_url,
         updated_at: r.updated_at ?? '',
         fork: r.fork,
+        archived: r.archived ?? false,
+        owner_login: r.owner?.login ?? '',
       }))
     );
 
@@ -56,4 +58,49 @@ export async function fetchAllRepos(token: string): Promise<GitHubRepo[]> {
   }
 
   return repos;
+}
+
+/**
+ * Update a single repo's visibility on GitHub.
+ * Returns the updated visibility value from the API response.
+ */
+export async function updateRepoVisibility(
+  token: string,
+  fullName: string,
+  makePrivate: boolean
+): Promise<'public' | 'private'> {
+  const [owner, repo] = fullName.split('/');
+  const octokit = createOctokit(token);
+  const { data } = await octokit.rest.repos.update({
+    owner,
+    repo,
+    private: makePrivate,
+  });
+  return (data.visibility ?? (makePrivate ? 'private' : 'public')) as 'public' | 'private';
+}
+
+/** Sleep helper for rate-limit spacing */
+export function sleep(ms: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
+
+export type SkipReason = 'fork' | 'org-repo' | 'archived';
+
+export interface EditabilityCheck {
+  editable: boolean;
+  reason?: SkipReason;
+}
+
+/**
+ * Returns whether a repo's visibility can be changed via the API.
+ * Skips forks, archived repos, and repos not owned by the authed user.
+ */
+export function checkRepoEditable(
+  repo: { fork: boolean; archived: boolean; owner_login: string },
+  userLogin: string
+): EditabilityCheck {
+  if (repo.fork)     return { editable: false, reason: 'fork' };
+  if (repo.archived) return { editable: false, reason: 'archived' };
+  if (repo.owner_login !== userLogin) return { editable: false, reason: 'org-repo' };
+  return { editable: true };
 }

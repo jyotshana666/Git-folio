@@ -107,3 +107,17 @@
 .input:focus { outline: none; border-color: hsl(var(--ring)); box-shadow: 0 0 0 3px hsl(var(--ring) / 0.1); }
 .input-error { border-color: hsl(var(--destructive)); }
 .input-error-text { font-size: 0.75rem; color: hsl(var(--destructive)); }
+
+/* === Toast animations (Tailwind v4 — explicit keyframes) === */
+@keyframes slide-in-from-right {
+  from { transform: translateX(1rem); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.animate-in { animation-fill-mode: both; }
+.slide-in-from-right-4 { animation-name: slide-in-from-right; }
+.fade-in { animation-name: fade-in; }
+.duration-200 { animation-duration: 200ms; }

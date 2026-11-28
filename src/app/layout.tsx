@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import '../client/styles/globals.css';
 import { Providers } from './providers';
+import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'Git-Folio — Organize. Manage. Showcase.',
@@ -12,6 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <Providers>{children}</Providers>
+        <Toaster />
       </body>
     </html>
   );
