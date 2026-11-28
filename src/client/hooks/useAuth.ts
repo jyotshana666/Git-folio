@@ -7,11 +7,11 @@ import { useState, useCallback } from 'react';
  * Call logout() → clears session.
  */
 export function useAuth() {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<unknown>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const login = useCallback(async (email, password) => {
+  const login = useCallback(async (email: string, password: string) => {
     setIsLoading(true);
     setError(null);
     try {
@@ -27,8 +27,8 @@ export function useAuth() {
       const data = await res.json();
       setUser(data.user);
       return data;
-    } catch (err) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError((err as Error).message);
       throw err;
     } finally {
       setIsLoading(false);

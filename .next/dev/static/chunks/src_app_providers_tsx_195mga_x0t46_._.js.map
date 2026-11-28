@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/jyo6n/git-folio/src/app/providers.tsx"],"sourcesContent":["'use client';\n\nimport { QueryClient, QueryClientProvider } from '@tanstack/react-query';\nimport { useState } from 'react';\n\nexport function Providers({ children }: { children: React.ReactNode }) {\n  const [queryClient] = useState(\n    () =>\n      new QueryClient({\n        defaultOptions: {\n          queries: {\n            retry: 1,\n            refetchOnWindowFocus: false,\n          },\n        },\n      })\n  );\n\n  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;\n}\n"],"names":["Providers","children","queryClient","defaultOptions","queries","retry","refetchOnWindowFocus","client"],"mappings":";;;;;AAEA;AAAA;AACA;;;AAHA;;;AAKO,SAASA,UAAU,EAAEC,QAAQ,EAAiC;;IACnE,MAAM,CAACC,YAAY,GAAG,IAAA,yKAAQ;8BAC5B,IACE,IAAI,+LAAW,CAAC;gBACdC,gBAAgB;oBACdC,SAAS;wBACPC,OAAO;wBACPC,sBAAsB;oBACxB;gBACF;YACF;;IAGJ,qBAAO,6LAAC,gNAAmB;QAACC,QAAQL;kBAAcD;;;;;;AACpD;GAdgBD;KAAAA"}}]
+}
