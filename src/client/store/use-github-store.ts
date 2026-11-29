@@ -41,6 +41,7 @@ interface GitHubStore {
   token: string | null;
   user: GitHubUser | null;
   repos: GitHubRepo[];
+  hasHydrated: boolean;
   setToken: (token: string) => void;
   setUser: (user: GitHubUser) => void;
   setRepos: (repos: GitHubRepo[]) => void;
@@ -67,6 +68,7 @@ export const useGitHubStore = create<GitHubStore>()(
       token: null,
       user: null,
       repos: [],
+      hasHydrated: false,
       setToken: (token) => set({ token }),
       setUser: (user) => set({ user }),
       setRepos: (repos) => set({ repos }),
@@ -132,6 +134,9 @@ export const useGitHubStore = create<GitHubStore>()(
         folders: state.folders,
         ossRepoIds: state.ossRepoIds,
       }),
+      onRehydrateStorage: () => (state) => {
+        if (state) state.hasHydrated = true;
+      },
     }
   )
 );

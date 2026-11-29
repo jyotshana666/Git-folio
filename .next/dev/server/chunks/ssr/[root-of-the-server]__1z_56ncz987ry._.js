@@ -433,6 +433,7 @@ const useGitHubStore = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_
         token: null,
         user: null,
         repos: [],
+        hasHydrated: false,
         setToken: (token)=>set({
                 token
             }),
@@ -512,7 +513,10 @@ const useGitHubStore = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_
             token: state.token,
             folders: state.folders,
             ossRepoIds: state.ossRepoIds
-        })
+        }),
+    onRehydrateStorage: ()=>(state)=>{
+            if (state) state.hasHydrated = true;
+        }
 }));
 }),
 ];

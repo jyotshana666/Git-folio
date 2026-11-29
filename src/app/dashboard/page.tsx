@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   GitBranch,
   GitFork,
+  FileText,
   Search,
   LogOut,
   Star,
@@ -22,6 +23,7 @@ import {
   Square,
 } from 'lucide-react';
 import { useGitHubStore, type GitHubRepo } from '@/store/use-github-store';
+import { Button } from '@/components/ui/button';
 import { fetchAllRepos, fetchAuthUser, updateRepoVisibility, sleep, checkRepoEditable } from '@/lib/github';
 import { FolderSidebar, VIRTUAL_OSS_ID } from '@/components/folder-sidebar';
 import { CreateFolderModal } from '@/components/create-folder-modal';
@@ -33,7 +35,7 @@ import { toast } from '@/components/ui/toaster';
 export default function DashboardPage() {
   const router = useRouter();
   const {
-    token, user, repos, folders, ossRepoIds,
+    token, user, repos, folders, ossRepoIds, hasHydrated,
     setUser, setRepos, updateRepo, logout,
     removeRepoFromFolder, toggleOSS,
   } = useGitHubStore();
@@ -49,7 +51,10 @@ export default function DashboardPage() {
   const [bulkLoading, setBulkLoading] = useState(false);
 
   // Guard
-  useEffect(() => { if (!token) router.replace('/'); }, [token, router]);
+  useEffect(() => {
+    if (!hasHydrated) return;
+    if (!token) router.replace('/');
+  }, [hasHydrated, token, router]);
 
   // Fetch user
   useQuery({
@@ -184,8 +189,6 @@ export default function DashboardPage() {
       toast(`All ${skipCount} selected repos were skipped (${forkSkipCount > 0 ? 'forks/' : ''}org repos/archived)`, 'info');
   }
 
-  if (!token) return null;
-
   const viewTitle = isOssView
     ? 'Open Source'
     : selectedFolder
@@ -194,14 +197,32 @@ export default function DashboardPage() {
 
   const isAllSelected = filtered.length > 0 && selectedIds.size === filtered.length;
 
+  if (!hasHydrated) return (
+    <div className="min-h-screen flex items-center justify-center bg-[hsl(var(--background))]">
+      <Loader2 size={28} className="animate-spin text-[hsl(var(--primary))]" />
+    </div>
+  );
+
+  if (!token) return null;
+
   return (
     <div className="min-h-screen bg-[hsl(var(--background))]">
 
       {/* ── Header ─────────────────────────────────────── */}
       <header className="header">
-        <div className="header-brand">
-          <GitBranch size={22} className="text-[hsl(var(--primary))]" />
-          <span>Git-Folio</span>
+        <div className="flex items-center gap-6">
+          <div className="header-brand">
+            <GitBranch size={22} className="text-[hsl(var(--primary))]" />
+            <span>Git-Folio</span>
+          </div>
+          <nav className="flex items-center gap-4 text-sm">
+            <span className="text-[hsl(var(--primary))] font-medium">Dashboard</span>
+            <Button variant="ghost" size="sm" asChild>
+              <a href="/readme-builder" className="flex items-center gap-1.5">
+                <FileText size={14} /> README Builder
+              </a>
+            </Button>
+          </nav>
         </div>
         <div className="flex items-center gap-4">
           {user && (

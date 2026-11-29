@@ -108,6 +108,28 @@
 .input-error { border-color: hsl(var(--destructive)); }
 .input-error-text { font-size: 0.75rem; color: hsl(var(--destructive)); }
 
+/* === Markdown Preview (README Builder) === */
+.md-preview { color: hsl(var(--foreground)); font-size: 0.875rem; line-height: 1.7; }
+.md-preview h1 { font-size: 1.5rem; font-weight: 800; margin: 1.25rem 0 0.5rem; border-bottom: 1px solid hsl(var(--border)); padding-bottom: 0.4rem; }
+.md-preview h2 { font-size: 1.25rem; font-weight: 700; margin: 1.1rem 0 0.4rem; border-bottom: 1px solid hsl(var(--border)); padding-bottom: 0.3rem; }
+.md-preview h3 { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.3rem; }
+.md-preview p  { margin: 0.4rem 0; }
+.md-preview strong { font-weight: 700; }
+.md-preview em { font-style: italic; }
+.md-preview code { font-family: 'Fira Code', 'Cascadia Code', monospace; font-size: 0.8em; background: hsl(var(--secondary)); padding: 0.1em 0.4em; border-radius: 3px; }
+.md-preview a { color: hsl(var(--primary)); text-decoration: none; }
+.md-preview a:hover { text-decoration: underline; }
+.md-preview hr { border: none; border-top: 1px solid hsl(var(--border)); margin: 1rem 0; }
+.md-preview table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.8rem; }
+.md-preview th { background: hsl(var(--secondary)); font-weight: 600; text-align: left; padding: 0.5rem 0.75rem; border: 1px solid hsl(var(--border)); }
+.md-preview td { padding: 0.4rem 0.75rem; border: 1px solid hsl(var(--border)); vertical-align: top; }
+.md-preview tr:hover td { background: hsl(var(--secondary)/0.5); }
+.md-preview details { border: 1px solid hsl(var(--border)); border-radius: var(--radius); margin: 0.5rem 0; overflow: hidden; }
+.md-preview summary { padding: 0.6rem 0.9rem; cursor: pointer; font-weight: 600; font-size: 0.875rem; background: hsl(var(--secondary)); list-style: none; }
+.md-preview summary::-webkit-details-marker { display: none; }
+.md-preview details[open] summary { border-bottom: 1px solid hsl(var(--border)); }
+.md-preview details > *:not(summary) { padding: 0.5rem 0.75rem; }
+
 /* === Toast animations (Tailwind v4 — explicit keyframes) === */
 @keyframes slide-in-from-right {
   from { transform: translateX(1rem); opacity: 0; }
