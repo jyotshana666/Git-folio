@@ -1,0 +1,8 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/db-health/route": "/api/db-health",
+  "/dashboard/page": "/dashboard",
+  "/page": "/",
+  "/readme-builder/page": "/readme-builder"
+}

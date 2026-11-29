@@ -1,0 +1,34 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/readme-builder/layout,_N_T_/readme-builder/page,_N_T_/readme-builder"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/readme-builder/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/f0178d5276d07de06a34cd18667e2371c349cbfc5c11f3980d6669fdca1557c5/$/readme-builder",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/readme-builder/page"
+    },
+    "isFallback": false
+  }
+}
