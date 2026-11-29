@@ -432,6 +432,7 @@ const useGitHubStore = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_
         // ── Auth ────────────────────────────────────────────
         token: null,
         user: null,
+        dbUser: null,
         repos: [],
         hasHydrated: false,
         setToken: (token)=>set({
@@ -439,6 +440,9 @@ const useGitHubStore = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_
             }),
         setUser: (user)=>set({
                 user
+            }),
+        setDbUser: (dbUser)=>set({
+                dbUser
             }),
         setRepos: (repos)=>set({
                 repos
@@ -452,6 +456,7 @@ const useGitHubStore = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_
         logout: ()=>set({
                 token: null,
                 user: null,
+                dbUser: null,
                 repos: [],
                 folders: [],
                 ossRepoIds: []

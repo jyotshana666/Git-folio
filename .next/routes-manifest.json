@@ -54,6 +54,12 @@
       "namedRegex": "^/dashboard(?:/)?$"
     },
     {
+      "page": "/login",
+      "regex": "^/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/login(?:/)?$"
+    },
+    {
       "page": "/readme-builder",
       "regex": "^/readme\\-builder(?:/)?$",
       "routeKeys": {},

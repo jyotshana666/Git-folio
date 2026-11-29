@@ -32,11 +32,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { toast } from '@/components/ui/toaster';
 
+const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? 'http://localhost:3001';
+
 export default function DashboardPage() {
   const router = useRouter();
   const {
     token, user, repos, folders, ossRepoIds, hasHydrated,
-    setUser, setRepos, updateRepo, logout,
+    setUser, setRepos, updateRepo, logout, setDbUser, setToken, dbUser,
     removeRepoFromFolder, toggleOSS,
   } = useGitHubStore();
 
@@ -50,11 +52,23 @@ export default function DashboardPage() {
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [bulkLoading, setBulkLoading] = useState(false);
 
-  // Guard
+  // Guard — check OAuth session with Express backend
   useEffect(() => {
     if (!hasHydrated) return;
-    if (!token) router.replace('/');
-  }, [hasHydrated, token, router]);
+    fetch(`${SERVER_URL}/api/auth/me`, { credentials: 'include' })
+      .then((r) => {
+        if (!r.ok) { router.replace('/login'); return null; }
+        return r.json();
+      })
+      .then((data) => {
+        if (data) {
+          const { accessToken, ...dbUserFields } = data;
+          setDbUser(dbUserFields);
+          setToken(accessToken);
+        }
+      })
+      .catch(() => router.replace('/login'));
+  }, [hasHydrated, router, setDbUser]);
 
   // Fetch user
   useQuery({
@@ -70,8 +84,6 @@ export default function DashboardPage() {
     staleTime: 1000 * 60 * 5,
     queryFn: async () => { const data = await fetchAllRepos(token!); setRepos(data); return data; },
   });
-
-  function handleLogout() { logout(); router.replace('/'); }
 
   // ── View resolution ────────────────────────────────
   const isOssView = selectedFolderId === VIRTUAL_OSS_ID;
@@ -189,6 +201,12 @@ export default function DashboardPage() {
       toast(`All ${skipCount} selected repos were skipped (${forkSkipCount > 0 ? 'forks/' : ''}org repos/archived)`, 'info');
   }
 
+  async function handleLogout() {
+    await fetch(`${SERVER_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+    logout();
+    router.replace('/login');
+  }
+
   const viewTitle = isOssView
     ? 'Open Source'
     : selectedFolder
@@ -203,7 +221,7 @@ export default function DashboardPage() {
     </div>
   );
 
-  if (!token) return null;
+  if (!dbUser && !token) return null;
 
   return (
     <div className="min-h-screen bg-[hsl(var(--background))]">

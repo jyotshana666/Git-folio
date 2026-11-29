@@ -3,6 +3,7 @@
   "/_not-found/page": "/_not-found",
   "/api/db-health/route": "/api/db-health",
   "/dashboard/page": "/dashboard",
+  "/login/page": "/login",
   "/page": "/",
   "/readme-builder/page": "/readme-builder"
 }

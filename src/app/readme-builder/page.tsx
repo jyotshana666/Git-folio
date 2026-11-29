@@ -38,6 +38,8 @@ import {
 } from '@/lib/readme-github';
 import { cn } from '@/lib/utils';
 
+const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? 'http://localhost:3001';
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface FolderState {
@@ -53,13 +55,25 @@ interface FolderState {
 
 export default function ReadmeBuilderPage() {
   const router = useRouter();
-  const { token, user, repos, folders, ossRepoIds, hasHydrated, logout, setUser, setRepos } = useGitHubStore();
+  const { token, user, repos, folders, ossRepoIds, hasHydrated, logout, setUser, setRepos, setDbUser, setToken } = useGitHubStore();
 
-  // Guard
+  // Guard — check OAuth session with Express backend
   useEffect(() => {
     if (!hasHydrated) return;
-    if (!token) router.replace('/');
-  }, [hasHydrated, token, router]);
+    fetch(`${SERVER_URL}/api/auth/me`, { credentials: 'include' })
+      .then((r) => {
+        if (!r.ok) { router.replace('/login'); return null; }
+        return r.json();
+      })
+      .then((data) => {
+        if (data) {
+          const { accessToken, ...dbUserFields } = data;
+          setDbUser(dbUserFields);
+          setToken(accessToken);
+        }
+      })
+      .catch(() => router.replace('/login'));
+  }, [hasHydrated, router, setDbUser, setToken]);
 
   // user is not persisted — re-fetch if token exists but user is null
   useQuery({

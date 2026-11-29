@@ -14,6 +14,15 @@ export interface GitHubUser {
   html_url: string;
 }
 
+/** User record from the Express/Prisma backend (OAuth session) */
+export interface DbUser {
+  id: string;
+  login: string;
+  name: string | null;
+  avatar: string | null;
+  accessToken: string;
+}
+
 export interface GitHubRepo {
   id: number;
   name: string;
@@ -40,10 +49,13 @@ interface GitHubStore {
   // ── Auth ──────────────────────────────────────────────
   token: string | null;
   user: GitHubUser | null;
+  /** User from OAuth session (backend DB) */
+  dbUser: DbUser | null;
   repos: GitHubRepo[];
   hasHydrated: boolean;
   setToken: (token: string) => void;
   setUser: (user: GitHubUser) => void;
+  setDbUser: (user: DbUser | null) => void;
   setRepos: (repos: GitHubRepo[]) => void;
   updateRepo: (repoId: number, patch: Partial<GitHubRepo>) => void;
   logout: () => void;
@@ -67,17 +79,19 @@ export const useGitHubStore = create<GitHubStore>()(
       // ── Auth ────────────────────────────────────────────
       token: null,
       user: null,
+      dbUser: null,
       repos: [],
       hasHydrated: false,
       setToken: (token) => set({ token }),
       setUser: (user) => set({ user }),
+      setDbUser: (dbUser) => set({ dbUser }),
       setRepos: (repos) => set({ repos }),
       updateRepo: (repoId, patch) =>
         set((s) => ({
           repos: s.repos.map((r) => (r.id === repoId ? { ...r, ...patch } : r)),
         })),
       logout: () =>
-        set({ token: null, user: null, repos: [], folders: [], ossRepoIds: [] }),
+        set({ token: null, user: null, dbUser: null, repos: [], folders: [], ossRepoIds: [] }),
 
       // ── Folders ─────────────────────────────────────────
       folders: [],

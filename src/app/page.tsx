@@ -1,136 +1,84 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { GitBranch, KeyRound, Loader2, AlertCircle } from 'lucide-react';
+import { GitBranch, FolderOpen, Eye, FileText, ArrowRight } from 'lucide-react';
 import { useGitHubStore } from '@/store/use-github-store';
-import { fetchAuthUser } from '@/lib/github';
 
-export default function TokenPage() {
+export default function LandingPage() {
   const router = useRouter();
-  const { token, setToken, setUser } = useGitHubStore();
+  const { dbUser, hasHydrated } = useGitHubStore();
 
-  const [inputToken, setInputToken] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  // If token already stored, redirect to dashboard
+  // Already logged in → go straight to dashboard
   useEffect(() => {
-    if (token) {
-      router.replace('/dashboard');
-    }
-  }, [token, router]);
+    if (!hasHydrated) return;
+    if (dbUser) router.replace('/dashboard');
+  }, [hasHydrated, dbUser, router]);
 
-  async function handleConnect(e: React.FormEvent) {
-    e.preventDefault();
-    if (!inputToken.trim()) return;
-
-    setLoading(true);
-    setError('');
-
-    try {
-      const user = await fetchAuthUser(inputToken.trim());
-      setToken(inputToken.trim());
-      setUser(user);
-      router.push('/dashboard');
-    } catch {
-      setError('Invalid token. Try again.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  if (token) return null;
+  const features = [
+    {
+      icon: <FolderOpen size={22} className="text-[hsl(var(--primary))]" />,
+      title: 'Folder Organization',
+      desc: 'Group repos into named folders — ML, Hackathons, College, OSS — stored in PostgreSQL across devices.',
+    },
+    {
+      icon: <Eye size={22} className="text-[hsl(var(--primary))]" />,
+      title: 'Visibility Management',
+      desc: 'Bulk toggle private/public with smart fork and org detection. No surprises.',
+    },
+    {
+      icon: <FileText size={22} className="text-[hsl(var(--primary))]" />,
+      title: 'Profile README Builder',
+      desc: 'Generate a full GitHub profile README from your repos. Live preview. Publish in one click.',
+    },
+  ];
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[hsl(var(--background))] px-4">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="flex flex-col items-center mb-8 gap-3">
-          <div className="flex items-center gap-2 text-[hsl(var(--primary))]">
-            <GitBranch size={36} />
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight">Git-Folio</h1>
-          <p className="text-sm text-[hsl(var(--muted-foreground))] text-center">
-            Organize. Manage. Showcase.
-          </p>
+    <div className="min-h-screen bg-[hsl(var(--background))]">
+      {/* Nav */}
+      <header className="header">
+        <div className="header-brand">
+          <GitBranch size={22} className="text-[hsl(var(--primary))]" />
+          <span>Git-Folio</span>
         </div>
+        <a href="/login" className="btn btn-primary btn-sm flex items-center gap-1.5">
+          Get Started <ArrowRight size={13} />
+        </a>
+      </header>
 
-        {/* Card */}
-        <div className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-xl p-8 shadow-lg">
-          <div className="flex items-center gap-2 mb-6">
-            <KeyRound size={18} className="text-[hsl(var(--primary))]" />
-            <h2 className="text-lg font-semibold">Connect your GitHub</h2>
-          </div>
+      {/* Hero */}
+      <main className="max-w-4xl mx-auto px-4 py-24 text-center">
+        <h1 className="text-5xl font-extrabold tracking-tight mb-5"
+          style={{
+            background: 'linear-gradient(135deg, hsl(var(--foreground)), hsl(var(--primary)))',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text',
+          }}
+        >
+          Organize. Manage. Showcase.
+        </h1>
+        <p className="text-lg text-[hsl(var(--muted-foreground))] max-w-xl mx-auto mb-10">
+          Git-Folio is your GitHub workspace — folders for every project category,
+          bulk visibility controls, and a beautiful auto-generated profile README.
+        </p>
+        <a href="/login" className="btn btn-primary btn-md inline-flex items-center gap-2">
+          Get Started with GitHub <ArrowRight size={16} />
+        </a>
+      </main>
 
-          <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">
-            Enter a GitHub Personal Access Token with{' '}
-            <code className="bg-[hsl(var(--secondary))] px-1 py-0.5 rounded text-xs">repo</code>{' '}
-            and{' '}
-            <code className="bg-[hsl(var(--secondary))] px-1 py-0.5 rounded text-xs">user</code>{' '}
-            scopes to get started.
-          </p>
-
-          <form onSubmit={handleConnect} className="flex flex-col gap-4">
-            <div className="input-group">
-              <label htmlFor="pat" className="input-label">
-                Personal Access Token
-              </label>
-              <input
-                id="pat"
-                type="password"
-                className={`input w-full font-mono text-sm ${error ? 'input-error' : ''}`}
-                placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
-                value={inputToken}
-                onChange={(e) => {
-                  setInputToken(e.target.value);
-                  setError('');
-                }}
-                autoComplete="off"
-                spellCheck={false}
-                disabled={loading}
-              />
+      {/* Features */}
+      <section className="max-w-4xl mx-auto px-4 pb-24">
+        <div className="features">
+          {features.map((f) => (
+            <div key={f.title} className="feature-card">
+              <div className="mb-3">{f.icon}</div>
+              <h3 className="text-base font-semibold mb-1">{f.title}</h3>
+              <p className="text-sm text-[hsl(var(--muted-foreground))]">{f.desc}</p>
             </div>
-
-            {error && (
-              <div className="flex items-center gap-2 text-[hsl(var(--destructive))] text-sm">
-                <AlertCircle size={14} />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className="btn btn-primary btn-md w-full mt-2 gap-2"
-              disabled={loading || !inputToken.trim()}
-            >
-              {loading ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" />
-                  Connecting…
-                </>
-              ) : (
-                <>
-                  <GitBranch size={16} />
-                  Connect
-                </>
-              )}
-            </button>
-          </form>
-
-          <p className="text-xs text-[hsl(var(--muted-foreground))] mt-6 text-center">
-            Your token is stored locally and never sent to any server.{' '}
-            <a
-              href="https://github.com/settings/tokens/new?scopes=repo,user,read:org"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-[hsl(var(--foreground))] transition-colors"
-            >
-              Create a token →
-            </a>
-          </p>
+          ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
